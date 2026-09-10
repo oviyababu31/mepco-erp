@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mepco Campus Fine Generating & Discipline Portal | Deployed on Render</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top System Announcement Bar -->
+  <div class="top-banner">
+    <div class="banner-content">
+      <span class="live-pill"><span class="pulse-dot"></span> LIVE ON RENDER CLOUD</span>
+      <span class="banner-text">Mepco Schlenk Engineering College • Automated Campus Discipline & Fine Portal</span>
+      <span class="banner-team">Presented by <strong>Oviya B</strong> (23BCS020) & <strong>Varshini CV</strong> (23BCS032)</span>
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="college-crest">MSEC</div>
+        <div class="brand-text">
+          <h1>Mepco Schlenk Engineering College</h1>
+          <p>Autonomous Institution • Campus Discipline & Electronic Fine Management System</p>
+        </div>
+      </div>
+      
+      <div class="header-status">
+        <div class="cloud-badge" id="cloudStatusBadge">
+          <span class="cloud-icon">☁️</span>
+          <div class="badge-details">
+            <span class="badge-title">Render Service Link</span>
+            <span class="badge-val" id="apiStatusText">Connecting...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs-bar">
+    <div class="tabs-container">
+      <button class="tab-btn active" data-tab="issue-fine">
+        <span class="tab-icon">⚡</span> Issue Fine & Calculator
+      </button>
+      <button class="tab-btn" data-tab="dashboard">
+        <span class="tab-icon">📊</span> Fine Analytics Dashboard
+      </button>
+      <button class="tab-btn" data-tab="fines-list">
+        <span class="tab-icon">📋</span> Challan History & Records
+      </button>
+      <button class="tab-btn" data-tab="student-check">
+        <span class="tab-icon">🔍</span> Student Clearance Check
+      </button>
+      <button class="tab-btn highlight-tab" data-tab="cloud-inspector">
+        <span class="tab-icon">🚀</span> Render Multi-Tier Inspector
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="main-container">
+
+    <!-- TAB 1: ISSUE FINE & CALCULATOR (CORE FEATURE) -->
+    <section class="tab-pane active" id="tab-issue-fine">
+      
+      <div class="fine-generator-layout">
+        
+        <!-- Left: Form -->
+        <div class="content-panel form-panel">
+          <div class="panel-header">
+            <div>
+              <h3>⚖️ Disciplinary Violation Calculator & Challan Generator</h3>
+              <p class="panel-subtitle">Select student details and select one or more violations to calculate penalty</p>
+            </div>
+            <span class="badge-pill badge-red">Disciplinary Committee</span>
+          </div>
+
+          <form id="fineForm">
+            
+            <!-- Student Selection -->
+            <div class="form-section-title">1. Student Identification</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="selectStudent">Select Registered Student *</label>
+                <select id="selectStudent" required>
+                  <option value="">-- Choose Student from Directory --</option>
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inputRollNo">Roll Number</label>
+                <input type="text" id="inputRollNo" placeholder="e.g. 23BCS020" readonly>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inputStudentName">Student Name</label>
+                <input type="text" id="inputStudentName" placeholder="Auto-filled from selection" readonly>
+              </div>
+              <div class="form-group">
+                <label for="inputDept">Department</label>
+                <input type="text" id="inputDept" placeholder="Auto-filled" readonly>
+              </div>
+            </div>
+
+            <!-- Violation Checklist -->
+            <div class="form-section-title">
+              <span>2. Select Violations Committed</span>
+              <span class="sub-note">(Check all that apply • Fines sum automatically)</span>
+            </div>
+
+            <div class="violations-grid" id="violationsChecklist">
+              <!-- Dynamically rendered checklist -->
+            </div>
+
+            <!-- Incident Details -->
+            <div class="form-section-title">3. Incident Location & Multiplier</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inputLocation">Violation Spot / Location</label>
+                <select id="inputLocation">
+                  <option value="Main Academic Block (Corridors)">Main Academic Block (Corridors)</option>
+                  <option value="CSE Department Block">CSE Department Block</option>
+                  <option value="Campus Main Entrance Gate">Campus Main Entrance Gate</option>
+                  <option value="Central Library & Reading Hall">Central Library & Reading Hall</option>
+                  <option value="Auditorium / Seminar Hall">Auditorium / Seminar Hall</option>
+                  <option value="Mechanical / Lab Block">Mechanical / Lab Block</option>
+                  <option value="Cafeteria & Canteen Area">Cafeteria & Canteen Area</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="selectMultiplier">Offense Severity Multiplier</label>
+                <select id="selectMultiplier">
+                  <option value="1.0">1st Warning / 1st Offense (1.0x Regular)</option>
+                  <option value="1.5">2nd Repeat Offense (1.5x Penalty)</option>
+                  <option value="2.0">3rd+ Habitual Offense (2.0x Double Fine)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputReportingAuthority">Reporting Faculty / Disciplinary In-Charge</label>
+              <input type="text" id="inputReportingAuthority" value="Disciplinary Committee (Dr. K. Balaji / Floor Squad)" required>
+            </div>
+
+            <div class="form-actions-bar">
+              <button type="button" class="btn btn-secondary" id="btnResetFineForm">🔄 Reset Selections</button>
+              <button type="submit" class="btn btn-danger" id="btnGenerateChallan">
+                🧾 Generate Official Fine Challan
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right: Live Fine Summary Calculator Ticket -->
+        <div class="content-panel summary-panel">
+          <div class="receipt-preview-card">
+            <div class="receipt-header">
+              <div class="receipt-college">MEPCO SCHLENK ENGG COLLEGE</div>
+              <div class="receipt-sub">Autonomous • Sivakasi</div>
+              <div class="receipt-tag">CAMPUS DISCIPLINE DIVISION</div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-meta">
+              <div class="meta-row">
+                <span>Date:</span>
+                <strong id="liveReceiptDate">Today</strong>
+              </div>
+              <div class="meta-row">
+                <span>Target Student:</span>
+                <strong id="liveReceiptStudent">None Selected</strong>
+              </div>
+              <div class="meta-row">
+                <span>Roll Number:</span>
+                <code id="liveReceiptRoll">--</code>
+              </div>
+              <div class="meta-row">
+                <span>Offense Tier:</span>
+                <span id="liveReceiptTier">1.0x</span>
+              </div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-items-heading">VIOLATION CHARGES:</div>
+            <div class="receipt-items-list" id="liveReceiptItems">
+              <div class="empty-receipt-msg">No violations selected yet. Select from the checklist on the left.</div>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-totals">
+              <div class="total-row">
+                <span>Base Total:</span>
+                <span id="calcBaseTotal">₹0</span>
+              </div>
+              <div class="total-row">
+                <span>Severity Multiplier:</span>
+                <span id="calcMultiplier">1.0x</span>
+              </div>
+              <div class="total-row grand-total">
+                <span>TOTAL FINE PAYABLE:</span>
+                <span id="calcGrandTotal">₹0</span>
+              </div>
+            </div>
+
+            <div class="receipt-footer-note">
+              ⚠️ Fine must be cleared within 7 days at College Cash Counter or via Online UPI. Uncleared fines block Semester Hall Ticket generation.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 2: FINE ANALYTICS DASHBOARD -->
+    <section class="tab-pane" id="tab-dashboard">
+      
+      <!-- Metrics Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-red">🚨</div>
+          <div class="stat-info">
+            <span class="stat-label">Total Challans Issued</span>
+            <span class="stat-value" id="statTotalIssued">--</span>
+            <span class="stat-sub">Across Academic Year</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-orange">💰</div>
+          <div class="stat-info">
+            <span class="stat-label">Total Fine Assessed</span>
+            <span class="stat-value" id="statTotalAmount">₹0</span>
+            <span class="stat-sub">Cumulative Penalties</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-green">✅</div>
+          <div class="stat-info">
+            <span class="stat-label">Fines Recovered</span>
+            <span class="stat-value text-green" id="statCollectedAmount">₹0</span>
+            <span class="stat-sub" id="statPaidCount">0 Challans Cleared</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-purple">⏳</div>
+          <div class="stat-info">
+            <span class="stat-label">Pending Recovery</span>
+            <span class="stat-value" id="statPendingAmount">₹0</span>
+            <span class="stat-sub" id="statPendingCount">0 Pending Clearance</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Breakdown Columns -->
+      <div class="dashboard-columns">
+        
+        <!-- Left: Common Violations Breakdown -->
+        <div class="content-panel">
+          <div class="panel-header">
+            <h3>📈 Top Disciplinary Violations at Mepco</h3>
+            <span class="badge-pill">Campus Stats</span>
+          </div>
+
+          <div class="fine-category-breakdown">
+            
+            <div class="category-bar-item">
+              <div class="cat-bar-header">
+                <span>🪪 ID Card Missing / Not Worn (₹100)</span>
+                <strong>42%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: 42%; background: #0284c7;"></div>
+              </div>
+            </div>
+
+            <div class="category-bar-item">
+              <div class="cat-bar-header">
+                <span>📱 Mobile Phone Usage in Academic Area (₹500)</span>
+                <strong>28%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: 28%; background: #ef4444;"></div>
+              </div>
+            </div>
+
+            <div class="category-bar-item">
+              <div class="cat-bar-header">
+                <span>👞 Not Wearing Formal Shoes / Casuals (₹150)</span>
+                <strong>18%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: 18%; background: #f59e0b;"></div>
+              </div>
+            </div>
+
+            <div class="category-bar-item">
+              <div class="cat-bar-header">
+                <span>🛵 Campus Traffic & Parking Rules (₹250)</span>
+                <strong>12%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width: 12%; background: #8b5cf6;"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Official Mepco Fine Tariff Chart -->
+        <div class="content-panel">
+          <div class="panel-header">
+            <h3>📜 Standard Campus Fine Tariff (Code of Conduct)</h3>
+            <span class="badge-pill badge-green">Governing Rules</span>
+          </div>
+          
+          <div class="tariff-list">
+            <div class="tariff-item">
+              <div class="tariff-icon">🪪</div>
+              <div class="tariff-desc">
+                <strong>ID Card Violation</strong>
+                <p>Not wearing ID card visibly inside academic buildings</p>
+              </div>
+              <div class="tariff-price">₹100</div>
+            </div>
+
+            <div class="tariff-item">
+              <div class="tariff-icon">👞</div>
+              <div class="tariff-desc">
+                <strong>Footwear Violation</strong>
+                <p>Wearing slippers, crocs, or non-formal casual footwear</p>
+              </div>
+              <div class="tariff-price">₹150</div>
+            </div>
+
+            <div class="tariff-item">
+              <div class="tariff-icon">📱</div>
+              <div class="tariff-desc">
+                <strong>Mobile Phone Confiscation Tier</strong>
+                <p>Active phone use in classrooms, corridors, or labs</p>
+              </div>
+              <div class="tariff-price">₹500</div>
+            </div>
+
+            <div class="tariff-item">
+              <div class="tariff-icon">👔</div>
+              <div class="tariff-desc">
+                <strong>Improper Dress Code</strong>
+                <p>Un-tucked shirts, round-neck T-shirts on weekdays</p>
+              </div>
+              <div class="tariff-price">₹100</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB 3: CHALLAN HISTORY & RECORDS -->
+    <section class="tab-pane" id="tab-fines-list">
+      <div class="content-panel">
+        <div class="panel-header-actions">
+          <div>
+            <h3>📋 Campus Fine Challan Log</h3>
+            <p class="panel-subtitle">Comprehensive record of all issued disciplinary challans stored on Render Cloud</p>
+          </div>
+          <div class="action-tools">
+            <input type="text" id="filterSearchInput" placeholder="🔍 Search Roll No, Name or Challan ID..." class="search-input">
+            <select id="filterStatusSelect" class="search-select">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending Only</option>
+              <option value="Paid">Paid Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="finesTable">
+            <thead>
+              <tr>
+                <th>Challan ID</th>
+                <th>Student</th>
+                <th>Department</th>
+                <th>Violations Logged</th>
+                <th>Fine (₹)</th>
+                <th>Issued Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="finesTableBody">
+              <tr>
+                <td colspan="8" class="text-center">Loading disciplinary records from Render Cloud...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STUDENT FINE CLEARANCE CHECK -->
+    <section class="tab-pane" id="tab-student-check">
+      <div class="content-panel">
+        <div class="panel-header">
+          <div>
+            <h3>🔍 Student Hall Ticket & Disciplinary Clearance Lookup</h3>
+            <p class="panel-subtitle">Check if any unpaid fine is pending against your Roll Number before exam hall ticket issuance</p>
+          </div>
+        </div>
+
+        <div class="student-lookup-box">
+          <div class="lookup-input-group">
+            <input type="text" id="lookupRollNoInput" placeholder="Enter Roll Number (e.g. 23BCS020, 23BCS058)" value="23BCS020">
+            <button class="btn btn-primary" id="btnCheckStudentClearance">Verify Clearance Status</button>
+          </div>
+        </div>
+
+        <div id="clearanceResultContainer" class="clearance-result-wrap">
+          <!-- Populated dynamically -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 5: RENDER MULTI-TIER CLOUD INSPECTOR -->
+    <section class="tab-pane" id="tab-cloud-inspector">
+      <div class="content-panel">
+        <div class="panel-header">
+          <div>
+            <h3>🚀 Render Cloud Deployment: Live Multi-Tier Diagnostic</h3>
+            <p class="panel-subtitle">Live inspection of Render's 3-Tier Architecture supporting this Disciplinary Portal</p>
+          </div>
+          <button class="btn btn-secondary" id="btnRefreshDiagnostics">🔄 Ping Cloud Services</button>
+        </div>
+
+        <!-- 3-Tier Architecture Flow -->
+        <div class="architecture-flow">
+          
+          <div class="arch-box" id="tier1Box">
+            <div class="tier-num">Tier 1</div>
+            <div class="tier-icon">💻</div>
+            <h4>User / Faculty</h4>
+            <p>Disciplinary Committee & Students on Browser</p>
+            <span class="protocol-badge">HTTPS / TLS</span>
+          </div>
+
+          <div class="flow-arrow">➔</div>
+
+          <div class="arch-box" id="tier2Box">
+            <div class="tier-num">Tier 2</div>
+            <div class="tier-icon">⚡</div>
+            <h4>Frontend Static Site</h4>
+            <p>Render Global CDN</p>
+            <code class="service-name">mepco-erp</code>
+            <span class="status-indicator live">Live CDN</span>
+          </div>
+
+          <div class="flow-arrow">➔</div>
+
+          <div class="arch-box" id="tier3Box">
+            <div class="tier-num">Tier 3</div>
+            <div class="tier-icon">⚙️</div>
+            <h4>Fine Calculation API</h4>
+            <p>Node.js & Express REST Service</p>
+            <code class="service-name">mepco-erp-api</code>
+            <span class="status-indicator live" id="tier3Status">Connected</span>
+          </div>
+
+          <div class="flow-arrow">➔</div>
+
+          <div class="arch-box" id="tier4Box">
+            <div class="tier-num">Tier 4</div>
+            <div class="tier-icon">🗄️</div>
+            <h4>PostgreSQL 18 DB</h4>
+            <p>Challan Persistence Engine</p>
+            <code class="service-name">mepco-erp-db</code>
+            <span class="status-indicator live" id="tier4Status">PostgreSQL 18</span>
+          </div>
+
+        </div>
+
+        <!-- Live Diagnostics Cards -->
+        <div class="diagnostics-grid">
+          
+          <div class="diag-card">
+            <h4>📡 Live API Ping & Latency</h4>
+            <div class="ping-row">
+              <span>Endpoint:</span>
+              <code>GET /api/health</code>
+            </div>
+            <div class="ping-row">
+              <span>API Response Latency:</span>
+              <strong id="diagLatency" class="text-green">Pinging...</strong>
+            </div>
+            <div class="ping-row">
+              <span>Server Uptime:</span>
+              <span id="diagUptime">--</span>
+            </div>
+            <div class="ping-row">
+              <span>Database Connection:</span>
+              <span id="diagDbStatus">--</span>
+            </div>
+            <div class="ping-row">
+              <span>Server Region:</span>
+              <span>Oregon (US West)</span>
+            </div>
+            <div class="ping-actions">
+              <button class="btn btn-primary" id="btnTestPing">⚡ Send Real-Time Ping</button>
+            </div>
+          </div>
+
+          <div class="diag-card">
+            <h4>🔄 CI/CD Continuous Deployment</h4>
+            <div class="pipeline-step">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Developer Pushes Code:</strong>
+                <p><code>git push origin main</code> to <code>oviyababu31/mepco-erp</code></p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Render Webhook Trigger:</strong>
+                <p>Build starts in isolated container with cached layers.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Zero-Downtime Rollout:</strong>
+                <p>Traffic routes to new build with automated health check.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- JSON Payload Inspector -->
+        <div class="json-inspector">
+          <div class="json-header">
+            <span>📄 Live API Response Payload (JSON from Render Web Service):</span>
+          </div>
+          <pre id="jsonPayloadDisplay">Loading health status from Render...</pre>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable Official Challan Modal -->
+  <div class="modal-overlay" id="challanModal">
+    <div class="modal-box receipt-modal-box">
+      <div class="modal-header">
+        <h3>🏛️ Mepco Schlenk Engineering College — Disciplinary Challan</h3>
+        <button class="close-btn" id="closeChallanModalBtn">&times;</button>
+      </div>
+
+      <div class="printable-challan" id="printableChallanContent">
+        <div class="challan-banner">
+          <h4>MEPCO SCHLENK ENGINEERING COLLEGE</h4>
+          <p>An Autonomous Institution • Affiliated to Anna University • Sivakasi</p>
+          <div class="challan-stamp">OFFICIAL FINE RECEIPT</div>
+        </div>
+
+        <div class="challan-barcode-wrap">
+          <div class="barcode-lines">|| | ||| || ||||| | ||| |||| || | || |||</div>
+          <div class="challan-id-text" id="modalChallanId">MSEC-FN-2026-0891</div>
+        </div>
+
+        <div class="challan-grid">
+          <div><span>Student Name:</span> <strong id="modalStudentName">--</strong></div>
+          <div><span>Roll Number:</span> <strong id="modalRollNo">--</strong></div>
+          <div><span>Department:</span> <span id="modalDept">--</span></div>
+          <div><span>Date & Time:</span> <span id="modalDate">--</span></div>
+          <div><span>Location:</span> <span id="modalLocation">--</span></div>
+          <div><span>Issued By:</span> <span id="modalIssuer">--</span></div>
+        </div>
+
+        <div class="challan-table-wrap">
+          <table class="challan-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Violation Description</th>
+                <th class="text-right">Penalty</th>
+              </tr>
+            </thead>
+            <tbody id="modalViolationsList">
+              <!-- Dynamically populated -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2"><strong>Total Amount Payable</strong></td>
+                <td class="text-right"><strong id="modalTotalAmount">₹0</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="challan-qr-section">
+          <div class="qr-mock">📱 UPI QR<br>Scan to Pay</div>
+          <div class="qr-instructions">
+            <p><strong>Payment Instructions:</strong></p>
+            <p>1. Pay online via GPay/PhonePe at College Cash Counter UPI.</p>
+            <p>2. Keep this receipt copy for Semester Exam Hall Ticket clearance.</p>
+            <div class="status-badge-lg" id="modalStatusBadge">PENDING PAYMENT</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnPrintChallan">🖨️ Print Challan</button>
+        <button type="button" class="btn btn-success" id="btnMarkChallanPaid">💳 Mark as Paid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <p>Mepco Schlenk Engineering College • Campus Discipline & Fine Portal</p>
+      <p class="footer-sub">Cloud Deployment Live Demo on Render • Presented by Oviya B (23BCS020) & Varshini CV (23BCS032)</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
